@@ -1,6 +1,6 @@
 {
   "name": "@protguru/tizentubekids",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "appName": "TizenTubeKids",
   "description": "YouTube time limit for kids. Parents control",
   "packageType": "mods",
@@ -15,5 +15,13 @@
   "license": "MIT",
   "files": [
     "userScript.js"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/protguru/tizentubekids.git"
+  },
+  "homepage": "https://github.com/protguru/tizentubekids#readme",
+  "bugs": {
+    "url": "https://github.com/protguru/tizentubekids/issues"
+  }
 }

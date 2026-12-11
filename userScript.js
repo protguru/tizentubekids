@@ -2,7 +2,7 @@ var __tkBanner = (function () {
   var b = document.createElement('div');
   b.style.cssText = 'position:fixed;bottom:10px;left:10px;max-width:90vw;z-index:2147483647;' +
     'padding:6px 12px;background:#060;color:#fff;font:22px sans-serif;border-radius:8px;display:none;';
-  b.textContent = 'TubeKids 0.3.2: script loaded';
+  b.textContent = 'TubeKids 0.4.0: script loaded';
   (document.body || document.documentElement).appendChild(b);
   return b;
 })();
@@ -25,7 +25,8 @@ try {
   // ===== DEFAULTS (limits can be changed on the TV in the parent settings) =====
   var DEFAULT_LIMIT_MIN = 30;       // daily limit, minutes
   var DEFAULT_BONUS_MIN = 15;       // minutes added by the unlock code
-  var CODE = 'UDUDLR';              // unlock code: U up, D down, L left, R right
+  var CODE = 'UDUDLR';              // default unlock code (changeable in the settings): U up, D down, L left, R right
+  var CODE_MIN = 4, CODE_MAX = 8;   // allowed length of a new unlock code
   var SETTINGS_GESTURE = 'UUDDLR';  // fallback: arrow sequence that opens the parent settings
   var GESTURE_GAP_MS = 3000;        // max pause between two keys of that sequence
   var DEBUG = false;                // true: show debug overlays
@@ -46,6 +47,9 @@ try {
       lockTitle: 'Time is up', lockSub: 'Time for a screen break',
       authTitle: 'Enter the parent code', authSub: 'Back: cancel',
       left: '{n} min left', left1: '1 minute left', min: 'min', edit: 'Edit', entryTitle: 'Screen time limit (TizenTubeKids)',
+      code: 'Unlock code', newCodeTitle: 'Enter a new code', newCodeSub: 'Arrows, 4 to 8 keys, then OK  |  Back: erase / cancel',
+      confirmTitle: 'Repeat the new code', confirmSub: 'The same keys again, then OK',
+      codeShort: 'The code is too short (4 keys minimum)', codeMismatch: 'The codes do not match, try again',
       settingsTitle: 'Parent settings', limit: 'Daily limit', bonus: 'Bonus per code',
       language: 'Language', auto: 'Auto', reset: "Reset today's time", done: 'done', close: 'Close',
       hint: 'Up/Down: select  |  Left/Right: change  |  Back: exit'
@@ -54,6 +58,9 @@ try {
       lockTitle: 'Время вышло', lockSub: 'Пора отдохнуть от экрана',
       authTitle: 'Введите код родителя', authSub: 'Назад: отмена',
       left: 'Осталось: {n} мин', left1: 'Осталась 1 минута', min: 'мин', edit: 'Изменить', entryTitle: 'Лимит времени (TizenTubeKids)',
+      code: 'Код разблокировки', newCodeTitle: 'Введите новый код', newCodeSub: 'Стрелками, от 4 до 8 нажатий, затем OK  |  Назад: стереть / отмена',
+      confirmTitle: 'Повторите новый код', confirmSub: 'Те же стрелки ещё раз, затем OK',
+      codeShort: 'Код слишком короткий (минимум 4 нажатия)', codeMismatch: 'Коды не совпадают, попробуйте снова',
       settingsTitle: 'Настройки для родителей', limit: 'Лимит в день', bonus: 'Бонус за код',
       language: 'Язык', auto: 'Авто', reset: 'Сбросить время за сегодня', done: 'готово', close: 'Закрыть',
       hint: 'Вверх/Вниз: выбор  |  Влево/Вправо: изменить  |  Назад: выход'
@@ -62,6 +69,9 @@ try {
       lockTitle: 'Czas minął', lockSub: 'Czas odpocząć od ekranu',
       authTitle: 'Wpisz kod rodzica', authSub: 'Wstecz: anuluj',
       left: 'Zostało: {n} min', left1: 'Została 1 minuta', min: 'min', edit: 'Zmień', entryTitle: 'Limit czasu (TizenTubeKids)',
+      code: 'Kod odblokowania', newCodeTitle: 'Wpisz nowy kod', newCodeSub: 'Strzałkami, od 4 do 8 klawiszy, potem OK  |  Wstecz: usuń / anuluj',
+      confirmTitle: 'Powtórz nowy kod', confirmSub: 'Te same klawisze jeszcze raz, potem OK',
+      codeShort: 'Kod jest za krótki (minimum 4 klawisze)', codeMismatch: 'Kody nie pasują, spróbuj ponownie',
       settingsTitle: 'Ustawienia rodzica', limit: 'Dzienny limit', bonus: 'Bonus za kod',
       language: 'Język', auto: 'Auto', reset: 'Zresetuj dzisiejszy czas', done: 'gotowe', close: 'Zamknij',
       hint: 'Góra/Dół: wybierz  |  Lewo/Prawo: zmień  |  Wstecz: wyjście'
@@ -70,6 +80,9 @@ try {
       lockTitle: 'Час вийшов', lockSub: 'Час відпочити від екрана',
       authTitle: 'Введіть код для батьків', authSub: 'Назад: скасувати',
       left: 'Залишилось: {n} хв', left1: 'Залишилась 1 хвилина', min: 'хв', edit: 'Змінити', entryTitle: 'Ліміт часу (TizenTubeKids)',
+      code: 'Код розблокування', newCodeTitle: 'Введіть новий код', newCodeSub: 'Стрілками, від 4 до 8 натискань, потім OK  |  Назад: стерти / скасувати',
+      confirmTitle: 'Повторіть новий код', confirmSub: 'Ті самі стрілки ще раз, потім OK',
+      codeShort: 'Код занадто короткий (мінімум 4 натискання)', codeMismatch: 'Коди не збігаються, спробуйте ще раз',
       settingsTitle: 'Налаштування для батьків', limit: 'Ліміт на день', bonus: 'Бонус за код',
       language: 'Мова', auto: 'Авто', reset: 'Скинути час за сьогодні', done: 'готово', close: 'Закрити',
       hint: 'Вгору/Вниз: вибір  |  Вліво/Вправо: змінити  |  Назад: вихід'
@@ -94,13 +107,14 @@ try {
   }
   function inRange(v, lo, hi) { return typeof v === 'number' && v >= lo && v <= hi; }
   function loadSettings() {
-    var d = { limit: DEFAULT_LIMIT_MIN, bonus: DEFAULT_BONUS_MIN, lang: 'auto' };
+    var d = { limit: DEFAULT_LIMIT_MIN, bonus: DEFAULT_BONUS_MIN, lang: 'auto', code: '' };
     try {
       var s = JSON.parse(localStorage.getItem(SETTINGS_KEY));
       if (s) {
         if (inRange(s.limit, 5, 240)) d.limit = s.limit;
         if (inRange(s.bonus, 5, 120)) d.bonus = s.bonus;
         if (LANGS.indexOf(s.lang) !== -1) d.lang = s.lang;
+        if (typeof s.code === 'string' && /^[UDLR]+$/.test(s.code) && s.code.length >= CODE_MIN && s.code.length <= CODE_MAX) d.code = s.code;
       }
     } catch (e) {}
     return d;
@@ -119,6 +133,7 @@ try {
     l = String(l).toLowerCase().split(/[-_]/)[0];
     return I18N[l] ? l : 'en';
   }
+  function currentCode() { return settings.code || CODE; }
   function currentLang() { return settings.lang === 'auto' ? detectLang() : settings.lang; }
   function t(key, n) {
     var table = I18N[currentLang()] || I18N.en;
@@ -127,12 +142,16 @@ try {
   }
 
   // ---------- state helpers ----------
-  var mode = 'none';   // none | locked | auth | settings
+  var mode = 'none';   // none | locked | auth | settings | codeedit
   var typed = '';
   var gestureBuf = '';
   var gestureLast = 0;
   var sel = 0;
   var resetFlash = false;
+  var codeFlash = false;
+  var codeStep = 'new';   // new | confirm (while changing the unlock code)
+  var newCode = '';
+  var codeMsg = '';
   var lastTick = Date.now();
   var lastSave = 0;
   var toastTimer = null;
@@ -175,7 +194,7 @@ try {
   var settingsEl = box('position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;' +
     'background:#000;color:#fff;font-family:sans-serif;text-align:center;display:none;');
   var settingsTitle = addTo(settingsEl, '', 'margin-top:8%;font-size:56px;');
-  var ITEMS = ['limit', 'bonus', 'language', 'reset', 'close'];
+  var ITEMS = ['limit', 'bonus', 'language', 'code', 'reset', 'close'];
   var rows = [];
   (function () {
     var wrap = box('margin:40px auto 0 auto;width:70%;');
@@ -217,6 +236,10 @@ try {
       var name = settings.lang === 'auto' ? t('auto') : LANG_NAMES[settings.lang];
       return t('language') + ':   <  ' + name + '  >';
     }
+    if (id === 'code') {
+      return t('code') + ':   ' + new Array(currentCode().length + 1).join('\u2022') +
+        (codeFlash ? '   (' + t('done') + ')' : '');
+    }
     if (id === 'reset') return t('reset') + (resetFlash ? '   (' + t('done') + ')' : '');
     return t('close');
   }
@@ -231,8 +254,16 @@ try {
   }
 
   function refreshTexts() {
-    titleEl.textContent = mode === 'auth' ? t('authTitle') : t('lockTitle');
-    subEl.textContent = mode === 'auth' ? t('authSub') : t('lockSub');
+    if (mode === 'auth') {
+      titleEl.textContent = t('authTitle');
+      subEl.textContent = t('authSub');
+    } else if (mode === 'codeedit') {
+      titleEl.textContent = codeStep === 'new' ? t('newCodeTitle') : t('confirmTitle');
+      subEl.textContent = codeMsg || (codeStep === 'new' ? t('newCodeSub') : t('confirmSub'));
+    } else {
+      titleEl.textContent = t('lockTitle');
+      subEl.textContent = t('lockSub');
+    }
     renderSettings();
   }
 
@@ -241,8 +272,9 @@ try {
     typed = '';
     sel = 0;
     resetFlash = false;
+    codeFlash = false;
     renderDots();
-    lockEl.style.display = (m === 'locked' || m === 'auth') ? 'block' : 'none';
+    lockEl.style.display = (m === 'locked' || m === 'auth' || m === 'codeedit') ? 'block' : 'none';
     settingsEl.style.display = m === 'settings' ? 'block' : 'none';
     refreshTexts();
   }
@@ -541,8 +573,8 @@ try {
     if (c) {
       typed += c;
       renderDots();
-      if (typed.length >= CODE.length) {
-        var ok = typed === CODE;
+      if (typed.length >= currentCode().length) {
+        var ok = typed === currentCode();
         typed = '';
         renderDots();
         if (ok) onOk();
@@ -550,6 +582,56 @@ try {
     } else if (isBack(e)) { // Back erases the last key
       typed = typed.slice(0, -1);
       renderDots();
+    }
+  }
+
+  // ---------- changing the unlock code ----------
+  var savedSel = 0;
+
+  function startCodeEdit() {
+    savedSel = sel;
+    codeStep = 'new';
+    newCode = '';
+    codeMsg = '';
+    setMode('codeedit');
+  }
+
+  function leaveCodeEdit(saved) {
+    setMode('settings');
+    sel = savedSel;
+    codeFlash = saved;
+    renderSettings();
+  }
+
+  function handleCodeEditKey(e) {
+    var c = KEYS[e.keyCode];
+    if (c) {
+      if (typed.length < CODE_MAX) typed += c;
+      codeMsg = '';
+      renderDots();
+      refreshTexts();
+    } else if (isBack(e)) {
+      if (typed.length) { typed = typed.slice(0, -1); renderDots(); } else { leaveCodeEdit(false); }
+    } else if (e.keyCode === KEY_ENTER) {
+      if (typed.length < CODE_MIN) {
+        codeMsg = t('codeShort');
+      } else if (codeStep === 'new') {
+        newCode = typed;
+        codeStep = 'confirm';
+        codeMsg = '';
+      } else if (typed === newCode) {
+        settings.code = newCode;
+        saveSettings();
+        leaveCodeEdit(true);
+        return;
+      } else {
+        codeMsg = t('codeMismatch');
+        codeStep = 'new';
+        newCode = '';
+      }
+      typed = '';
+      renderDots();
+      refreshTexts();
     }
   }
 
@@ -572,6 +654,8 @@ try {
       state.warned = {};
       saveState();
       resetFlash = true;
+    } else if (id === 'code') {
+      startCodeEdit();
     } else if (id === 'close') {
       setMode('none');
     }
@@ -580,6 +664,7 @@ try {
   function handleSettingsKey(e) {
     var k = e.keyCode;
     resetFlash = false;
+    codeFlash = false;
     if (isBack(e)) { setMode('none'); return; }
     if (k === 38) sel = (sel + ITEMS.length - 1) % ITEMS.length;
     else if (k === 40) sel = (sel + 1) % ITEMS.length;
@@ -611,6 +696,8 @@ try {
       handleCodeKey(e, function () { setMode('settings'); });
     } else if (mode === 'settings') {
       handleSettingsKey(e);
+    } else if (mode === 'codeedit') {
+      handleCodeEditKey(e);
     }
   }
 
