@@ -2,7 +2,7 @@ var __tkBanner = (function () {
   var b = document.createElement('div');
   b.style.cssText = 'position:fixed;bottom:10px;left:10px;max-width:90vw;z-index:2147483647;' +
     'padding:6px 12px;background:#060;color:#fff;font:22px sans-serif;border-radius:8px;display:none;';
-  b.textContent = 'TubeKids 0.3.1: script loaded';
+  b.textContent = 'TubeKids 0.3.2: script loaded';
   (document.body || document.documentElement).appendChild(b);
   return b;
 })();
@@ -45,7 +45,7 @@ try {
     en: {
       lockTitle: 'Time is up', lockSub: 'Time for a screen break',
       authTitle: 'Enter the parent code', authSub: 'Back: cancel',
-      left: '{n} min left', left1: '1 minute left', min: 'min', entryTitle: 'Screen time limit (TizenTubeKids)',
+      left: '{n} min left', left1: '1 minute left', min: 'min', edit: 'Edit', entryTitle: 'Screen time limit (TizenTubeKids)',
       settingsTitle: 'Parent settings', limit: 'Daily limit', bonus: 'Bonus per code',
       language: 'Language', auto: 'Auto', reset: "Reset today's time", done: 'done', close: 'Close',
       hint: 'Up/Down: select  |  Left/Right: change  |  Back: exit'
@@ -53,7 +53,7 @@ try {
     ru: {
       lockTitle: 'Время вышло', lockSub: 'Пора отдохнуть от экрана',
       authTitle: 'Введите код родителя', authSub: 'Назад: отмена',
-      left: 'Осталось: {n} мин', left1: 'Осталась 1 минута', min: 'мин', entryTitle: 'Лимит времени (TizenTubeKids)',
+      left: 'Осталось: {n} мин', left1: 'Осталась 1 минута', min: 'мин', edit: 'Изменить', entryTitle: 'Лимит времени (TizenTubeKids)',
       settingsTitle: 'Настройки для родителей', limit: 'Лимит в день', bonus: 'Бонус за код',
       language: 'Язык', auto: 'Авто', reset: 'Сбросить время за сегодня', done: 'готово', close: 'Закрыть',
       hint: 'Вверх/Вниз: выбор  |  Влево/Вправо: изменить  |  Назад: выход'
@@ -61,7 +61,7 @@ try {
     pl: {
       lockTitle: 'Czas minął', lockSub: 'Czas odpocząć od ekranu',
       authTitle: 'Wpisz kod rodzica', authSub: 'Wstecz: anuluj',
-      left: 'Zostało: {n} min', left1: 'Została 1 minuta', min: 'min', entryTitle: 'Limit czasu (TizenTubeKids)',
+      left: 'Zostało: {n} min', left1: 'Została 1 minuta', min: 'min', edit: 'Zmień', entryTitle: 'Limit czasu (TizenTubeKids)',
       settingsTitle: 'Ustawienia rodzica', limit: 'Dzienny limit', bonus: 'Bonus za kod',
       language: 'Język', auto: 'Auto', reset: 'Zresetuj dzisiejszy czas', done: 'gotowe', close: 'Zamknij',
       hint: 'Góra/Dół: wybierz  |  Lewo/Prawo: zmień  |  Wstecz: wyjście'
@@ -69,7 +69,7 @@ try {
     uk: {
       lockTitle: 'Час вийшов', lockSub: 'Час відпочити від екрана',
       authTitle: 'Введіть код для батьків', authSub: 'Назад: скасувати',
-      left: 'Залишилось: {n} хв', left1: 'Залишилась 1 хвилина', min: 'хв', entryTitle: 'Ліміт часу (TizenTubeKids)',
+      left: 'Залишилось: {n} хв', left1: 'Залишилась 1 хвилина', min: 'хв', edit: 'Змінити', entryTitle: 'Ліміт часу (TizenTubeKids)',
       settingsTitle: 'Налаштування для батьків', limit: 'Ліміт на день', bonus: 'Бонус за код',
       language: 'Мова', auto: 'Авто', reset: 'Скинути час за сьогодні', done: 'готово', close: 'Закрити',
       hint: 'Вгору/Вниз: вибір  |  Вліво/Вправо: змінити  |  Назад: вихід'
@@ -325,22 +325,44 @@ try {
   // its detail panel and the command of its button). Replace every command with ours and every
   // text except the title and the button labels.
   function rewriteNode(o, path, ctx) {
-    var ks = Object.keys(o), i;
+    var ks = Object.keys(o), i, startIdx = ctx.blanked.length, cmdHere = false;
     for (i = 0; i < ks.length; i++) {
       var k = ks[i], v = o[k], p = path.concat(k);
       if (!v || typeof v !== 'object') continue;
       if (COMMAND_KEY.test(k) && !isTextObj(v)) {
         o[k] = Array.isArray(v) ? [ctx.cmd] : ctx.cmd;
         ctx.cmdCount++;
+        cmdHere = true;
       } else if (isTextObj(v)) {
         if (path.length === 0 && k === 'title') continue;
         if (/button/i.test(p.join('.'))) continue;
-        o[k] = textLike(v, ctx.summaryUsed ? '' : ctx.summary);
-        ctx.summaryUsed = true;
+        if (ctx.summaryUsed) {
+          ctx.blanked.push({ o: o, k: k, proto: v, nearCmd: false });
+          o[k] = textLike(v, '');
+        } else {
+          o[k] = textLike(v, ctx.summary);
+          ctx.summaryUsed = true;
+        }
       } else {
         rewriteNode(v, p, ctx);
       }
     }
+    if (cmdHere) {
+      for (i = startIdx; i < ctx.blanked.length; i++) ctx.blanked[i].nearCmd = true;
+    }
+  }
+
+  // The button of the copied item lost its label together with the other blanked texts.
+  // Give the label back to the blanked text that sits next to a command (otherwise to the last one).
+  function restoreButtonLabel(ctx) {
+    var list = [], i;
+    for (i = 0; i < ctx.blanked.length; i++) {
+      if (ctx.blanked[i].nearCmd) list.push(ctx.blanked[i]);
+    }
+    if (!list.length) list = ctx.blanked;
+    if (!list.length) return;
+    var b = list[list.length - 1];
+    b.o[b.k] = textLike(b.proto, t('edit'));
   }
 
   function summaryText() {
@@ -386,10 +408,11 @@ try {
     var title = t('entryTitle');
     var l = leaf[rendererKey(leaf)];
     var ctx = { cmd: { customAction: { action: ENTRY_ACTION, parameters: [] } },
-                summary: summaryText(), summaryUsed: false, cmdCount: 0 };
+                summary: summaryText(), summaryUsed: false, cmdCount: 0, blanked: [] };
     if (DEBUG) lastDump = rendererKey(leaf) + '\n' + dumpTree(l, 1, 700);
     l.title = textLike(l.title, title);
     rewriteNode(l, [], ctx);
+    restoreButtonLabel(ctx);
     if (ctx.cmdCount === 0) l.actions = [ctx.cmd];
     c.items = [leaf];
     c.title = textLike(c.title, title);
