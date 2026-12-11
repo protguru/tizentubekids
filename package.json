@@ -1,0 +1,19 @@
+{
+  "name": "@protguru/tizentubekids",
+  "version": "0.3.1",
+  "appName": "TizenTubeKids",
+  "description": "YouTube time limit for kids. Parents control",
+  "packageType": "mods",
+  "websiteURL": "https://www.youtube.com/tv",
+  "main": "userScript.js",
+  "keys": [
+    "MediaPlayPause",
+    "MediaPlay",
+    "MediaPause",
+    "MediaStop"
+  ],
+  "license": "MIT",
+  "files": [
+    "userScript.js"
+  ]
+}
